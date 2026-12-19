@@ -1,0 +1,568 @@
+import type { DrumId, DrumPattern, PatternHit, PatternStep, StickHand, TimeSignature } from '../types/drum';
+
+export interface BeatStageMeta {
+  stageId: 'stage1' | 'stage2' | 'stage3' | 'stage4';
+  stageNumber: string;
+  title: string;
+  subtitle: string;
+}
+
+export const BEAT_STAGES: BeatStageMeta[] = [
+  { stageId: 'stage1', stageNumber: '第一阶段', title: '单项基本控制', subtitle: '单手、双手交替、底鼓与踩镲独立稳拍' },
+  { stageId: 'stage2', stageNumber: '第二阶段', title: '基础手脚协调', subtitle: '双手配合、手脚同步、独立分离与基础换鼓' },
+  { stageId: 'stage3', stageNumber: '第三阶段', title: '经典基础鼓点', subtitle: '四分/八分踩镲、摇滚、流行、3/4 拍与简单过门' },
+  { stageId: 'stage4', stageNumber: '第四阶段', title: '进阶风格律动', subtitle: '十六分、Funk、Shuffle、Swing、Jazz、Latin 与复合过门' },
+];
+
+type CompactStep = PatternHit[];
+
+function buildPattern(cfg: {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: 'stage1' | 'stage2' | 'stage3' | 'stage4';
+  difficulty: '入门' | '初级' | '中级' | '进阶';
+  bpmDefault: number;
+  bpmMin?: number;
+  bpmMax?: number;
+  timeSignature?: TimeSignature;
+  stepsPerBeat: 1 | 2 | 3 | 4;
+  feel?: 'straight' | 'swing' | 'shuffle';
+  stickingSummary?: string;
+  teachingNote: string;
+  grid: CompactStep[];
+}): DrumPattern {
+  const sig = cfg.timeSignature ?? '4/4';
+  const labels4_2 = ['1', '&', '2', '&', '3', '&', '4', '&'];
+  const labels3_2 = ['1', '&', '2', '&', '3', '&'];
+  const labels4_4 = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
+  const labels4_3 = ['1', 't', 'l', '2', 't', 'l', '3', 't', 'l', '4', 't', 'l'];
+  const labels4_1 = ['1', '2', '3', '4'];
+
+  const labelFor = (idx: number): string => {
+    if (sig === '3/4' && cfg.stepsPerBeat === 2) return labels3_2[idx % 6];
+    if (cfg.stepsPerBeat === 1) return labels4_1[idx % 4];
+    if (cfg.stepsPerBeat === 2) return labels4_2[idx % 8];
+    if (cfg.stepsPerBeat === 3) return labels4_3[idx % 12];
+    return labels4_4[idx % 16];
+  };
+
+  const steps: PatternStep[] = cfg.grid.map((hits, index) => ({
+    index,
+    countLabel: labelFor(index),
+    hits,
+  }));
+
+  const beatsPerBar = sig === '3/4' ? 3 : sig === '2/4' ? 2 : 4;
+  const bars = Math.max(1, Math.round(steps.length / (beatsPerBar * cfg.stepsPerBeat)));
+
+  return {
+    id: cfg.id,
+    title: cfg.title,
+    subtitle: cfg.subtitle,
+    category: cfg.category,
+    difficulty: cfg.difficulty,
+    bpmDefault: cfg.bpmDefault,
+    bpmMin: cfg.bpmMin ?? 45,
+    bpmMax: cfg.bpmMax ?? 150,
+    timeSignature: sig,
+    stepsPerBeat: cfg.stepsPerBeat,
+    bars,
+    feel: cfg.feel ?? 'straight',
+    stickingSummary: cfg.stickingSummary,
+    teachingNote: cfg.teachingNote,
+    steps,
+  };
+}
+
+const h = (
+  drum: DrumId,
+  hand?: StickHand,
+  opts?: { accent?: boolean; ghost?: boolean },
+): PatternHit => ({
+  drum,
+  hand,
+  ...opts,
+});
+
+export const BEAT_PATTERNS: DrumPattern[] = [
+  // ================= STAGE 1: 单项练习 =================
+  buildPattern({
+    id: 'b1-single-hand',
+    title: '单手稳拍敲击',
+    subtitle: '右手四分军鼓稳拍，建立内心节拍时钟',
+    category: 'stage1',
+    difficulty: '入门',
+    bpmDefault: 72,
+    stepsPerBeat: 1,
+    stickingSummary: 'R  R  R  R',
+    teachingNote: '每一拍严格对齐节拍器点击声，体会手腕直上直下的自然回弹。',
+    grid: [
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'R')],
+      [h('snare', 'R')],
+      [h('snare', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b1-alt-hands',
+    title: '双手交替八分击打',
+    subtitle: 'R L R L 均衡交替，消除弱手音量落差',
+    category: 'stage1',
+    difficulty: '入门',
+    bpmDefault: 76,
+    stepsPerBeat: 2,
+    stickingSummary: 'R L R L R L R L',
+    teachingNote: '听每一声军鼓，确认左手与右手的清脆度和时值空隙完全一致。',
+    grid: [
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'L')],
+      [h('snare', 'R')],
+      [h('snare', 'L')],
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'L')],
+      [h('snare', 'R')],
+      [h('snare', 'L')],
+    ],
+  }),
+  buildPattern({
+    id: 'b1-single-stroke',
+    title: '军鼓单击提速练习',
+    subtitle: '十六分单击起步，保持轻松不僵硬',
+    category: 'stage1',
+    difficulty: '入门',
+    bpmDefault: 62,
+    stepsPerBeat: 4,
+    stickingSummary: 'R L R L × 4',
+    teachingNote: '先用 60 BPM 打匀，再开启渐进提速每 4 小节加 5 BPM。',
+    grid: Array.from({ length: 16 }, (_, i) => [
+      h('snare', i % 2 === 0 ? 'R' : 'L', { accent: i % 4 === 0 }),
+    ]),
+  }),
+  buildPattern({
+    id: 'b1-double-stroke',
+    title: '军鼓基础双击练习',
+    subtitle: 'RR LL 双击控制，打牢弹性手感',
+    category: 'stage1',
+    difficulty: '入门',
+    bpmDefault: 68,
+    stepsPerBeat: 2,
+    stickingSummary: 'R R L L R R L L',
+    teachingNote: '第二下用后三指轻轻勾回，让每组两声颗粒饱满。',
+    grid: [
+      [h('snare', 'R')],
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'L')],
+      [h('snare', 'L', { accent: true })],
+      [h('snare', 'R')],
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'L')],
+      [h('snare', 'L', { accent: true })],
+    ],
+  }),
+  buildPattern({
+    id: 'b1-kick-basics',
+    title: '基础脚踩底鼓稳拍',
+    subtitle: '右脚 1、3 正拍与连续四分底鼓控制',
+    category: 'stage1',
+    difficulty: '入门',
+    bpmDefault: 76,
+    stepsPerBeat: 2,
+    stickingSummary: 'RF (1, 3, 3&)',
+    teachingNote: '点击底部虚拟底鼓踏板，重点练习第 3 拍接 3& 的连续双踩控制。',
+    grid: [
+      [h('kick', 'RF', { accent: true })],
+      [],
+      [],
+      [],
+      [h('kick', 'RF', { accent: true })],
+      [h('kick', 'RF')],
+      [],
+      [],
+    ],
+  }),
+  buildPattern({
+    id: 'b1-hihat-pulse',
+    title: '踩镲稳拍与开合截音',
+    subtitle: '闭合踩镲稳走八分，第 4& 拍开放并在第 1 拍闭合截断',
+    category: 'stage1',
+    difficulty: '入门',
+    bpmDefault: 78,
+    stepsPerBeat: 2,
+    stickingSummary: '闭×7 + 开放(4&) → 1拍截断',
+    teachingNote: '仔细听第 4& 拍开放踩镲如何在下一小节第 1 拍被闭合踩镲干脆收住！',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-open', 'R', { accent: true })],
+    ],
+  }),
+
+  // ================= STAGE 2: 基础协调 =================
+  buildPattern({
+    id: 'b2-two-hands',
+    title: '双手协调：踩镲 + 军鼓反拍',
+    subtitle: '右手稳走八分踩镲，左手在 2、4 拍与右手精准对齐落军鼓',
+    category: 'stage2',
+    difficulty: '入门',
+    bpmDefault: 76,
+    stepsPerBeat: 2,
+    stickingSummary: 'R(踩镲×8) + L(军鼓 2, 4)',
+    teachingNote: '注意第 2、4 拍双手必须“啪”地合成一声，不要错开成双响！',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b2-hand-foot-sync',
+    title: '手脚同步：踩镲与底鼓齐落',
+    subtitle: '右手踩镲与右脚底鼓在 1、3 拍精准垂直对齐',
+    category: 'stage2',
+    difficulty: '入门',
+    bpmDefault: 76,
+    stepsPerBeat: 2,
+    stickingSummary: 'R(踩镲) + RF(底鼓 1, 3)',
+    teachingNote: '手机端用右手触碰闭合踩镲的同时，大拇指同步踩下底部底鼓踏板。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b2-hand-foot-coord',
+    title: '三肢手脚协调（经典入门三角）',
+    subtitle: '踩镲 + 底鼓(1,3) + 军鼓(2,4) 正式合体！',
+    category: 'stage2',
+    difficulty: '入门',
+    bpmDefault: 74,
+    stepsPerBeat: 2,
+    stickingSummary: '1(踩+底) & 2(踩+军) & 3(踩+底) & 4(踩+军) &',
+    teachingNote: '恭喜！打通这条节奏，你就跨过了零基础架子鼓最关键的第一道门槛。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b2-hand-independence',
+    title: '左右手独立：叮叮镲稳拍 + 军鼓切分',
+    subtitle: '右手稳守四分叮叮镲不动摇，左手在反拍自由切入军鼓',
+    category: 'stage2',
+    difficulty: '初级',
+    bpmDefault: 78,
+    stepsPerBeat: 2,
+    stickingSummary: 'R(叮叮正拍) | L(军鼓 2, 3&, 4)',
+    teachingNote: '左手在 3& 反拍独立落军鼓时，右手千万不要被带偏抢拍！',
+    grid: [
+      [h('ride', 'R', { accent: true }), h('kick', 'RF')],
+      [],
+      [h('ride', 'R'), h('snare', 'L', { accent: true })],
+      [],
+      [h('ride', 'R'), h('kick', 'RF')],
+      [h('snare', 'L')],
+      [h('ride', 'R'), h('snare', 'L', { accent: true })],
+      [],
+    ],
+  }),
+  buildPattern({
+    id: 'b2-drum-switch',
+    title: '基础换鼓件：军鼓 → 高通 → 中通 → 地通',
+    subtitle: '每拍两下左右交替，顺滑巡游全套鼓面',
+    category: 'stage2',
+    difficulty: '初级',
+    bpmDefault: 74,
+    stepsPerBeat: 2,
+    stickingSummary: 'RL(军) RL(高通) RL(中通) RL(地通)',
+    teachingNote: '换鼓时手腕继续保持均匀律动，目光提前半拍看向下一个鼓面。',
+    grid: [
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'L')],
+      [h('high-tom', 'R')],
+      [h('high-tom', 'L')],
+      [h('mid-tom', 'R')],
+      [h('mid-tom', 'L')],
+      [h('floor-tom', 'R')],
+      [h('floor-tom', 'L')],
+    ],
+  }),
+
+  // ================= STAGE 3: 基础鼓点 =================
+  buildPattern({
+    id: 'b3-quarter-hat',
+    title: '四分音符踩镲基础律动',
+    subtitle: '最稳重宽广的 4/4 拍起点，适合抒情与中速流行',
+    category: 'stage3',
+    difficulty: '入门',
+    bpmDefault: 84,
+    stepsPerBeat: 1,
+    stickingSummary: '1(底+踩) 2(军+踩) 3(底+踩) 4(军+踩)',
+    teachingNote: '用饱满浑厚的音色把每一拍走稳，这是最考验稳定度的大道至简节奏。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+    ],
+  }),
+  buildPattern({
+    id: 'b3-eighth-rock',
+    title: '经典摇滚八分节奏（Rock Beat #1）',
+    subtitle: '摇滚史使用率最高节奏：1、3、3& 强劲双底鼓推进',
+    category: 'stage3',
+    difficulty: '入门',
+    bpmDefault: 92,
+    stepsPerBeat: 2,
+    stickingSummary: '底鼓：1, 3, 3& ｜ 军鼓：2, 4',
+    teachingNote: '第 3 拍与 3& 连续双底鼓把能量推向第 4 拍重军鼓，瞬间听出摇滚味！',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b3-pop-groove',
+    title: '现代流行切分节奏（Pop Beat）',
+    subtitle: '2& 切分底鼓带来轻盈动感的流行律动',
+    category: 'stage3',
+    difficulty: '初级',
+    bpmDefault: 96,
+    stepsPerBeat: 2,
+    stickingSummary: '底鼓：1, 2&, 3 ｜ 军鼓：2, 4',
+    teachingNote: '第 2 拍军鼓后紧跟 2& 底鼓，注意底鼓与踩镲保持垂直同步。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b3-waltz-34',
+    title: '3/4 拍流行圆舞曲节奏',
+    subtitle: '每小节 3 拍：强（底鼓）- 弱（军鼓）- 弱（轻军鼓/踩镲）',
+    category: 'stage3',
+    difficulty: '初级',
+    bpmDefault: 96,
+    timeSignature: '3/4',
+    stepsPerBeat: 2,
+    stickingSummary: '1(底) & 2(军) & 3(轻军) &',
+    teachingNote: '感受 3 拍循环的优雅摇曳感，常见于经典抒情民谣与圆舞曲。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { ghost: true })],
+      [h('hihat-closed', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b3-simple-fill',
+    title: '经典两拍简单过门实战',
+    subtitle: '前半小节稳走节奏，第 3–4 拍下行通鼓过门收尾',
+    category: 'stage3',
+    difficulty: '初级',
+    bpmDefault: 88,
+    stepsPerBeat: 2,
+    stickingSummary: '1-2 节奏 ｜ 3(军军) 4(高通 地通)',
+    teachingNote: '过门结束后循环回到第 1 拍时，果断用碎音镲 + 底鼓炸开！',
+    grid: [
+      [h('crash', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('snare', 'R')],
+      [h('snare', 'L')],
+      [h('high-tom', 'R')],
+      [h('floor-tom', 'L', { accent: true })],
+    ],
+  }),
+
+  // ================= STAGE 4: 进阶节奏 =================
+  buildPattern({
+    id: 'b4-sixteenth-pop',
+    title: '十六分双手踩镲现代节奏',
+    subtitle: '双手高速十六分铺底，极富律动张力的流行/迪斯科质感',
+    category: 'stage4',
+    difficulty: '中级',
+    bpmDefault: 82,
+    stepsPerBeat: 4,
+    stickingSummary: 'R L R L 连续十六分，2/4 拍右手落军鼓',
+    teachingNote: '右手在第 2、4 拍果断移向军鼓打出响亮反拍，其余时间与左手保持轻盈踩镲。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'L')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'L')],
+      [h('snare', 'R', { accent: true })],
+      [h('hihat-closed', 'L')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'L'), h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+      [h('hihat-closed', 'L')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'L')],
+      [h('snare', 'R', { accent: true })],
+      [h('hihat-closed', 'L')],
+      [h('hihat-open', 'R')],
+      [h('hihat-closed', 'L')],
+    ],
+  }),
+  buildPattern({
+    id: 'b4-funk-groove',
+    title: 'Funk 放克幽灵音切分律动',
+    subtitle: '军鼓极轻幽灵音 + 十六分切分底鼓 + 4& 开镲点睛',
+    category: 'stage4',
+    difficulty: '中级',
+    bpmDefault: 88,
+    stepsPerBeat: 4,
+    stickingSummary: '底鼓(1, 1a, 3&) + 幽灵军鼓(2a, 3e)',
+    teachingNote: 'Funk 的灵魂在“反差”：2、4 拍军鼓清脆爆裂，2a 和 3e 的幽灵音必须轻若耳语。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [],
+      [h('hihat-closed', 'R')],
+      [h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [],
+      [h('hihat-closed', 'R')],
+      [h('snare', 'L', { ghost: true })],
+      [h('hihat-closed', 'R')],
+      [h('snare', 'L', { ghost: true })],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+      [],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [],
+      [h('hihat-open', 'R', { accent: true })],
+      [],
+    ],
+  }),
+  buildPattern({
+    id: 'b4-blues-shuffle',
+    title: '蓝调 Shuffle 摇摆律动',
+    subtitle: '三连音长短摇摆踩镲 + 强劲 2、4 反拍',
+    category: 'stage4',
+    difficulty: '中级',
+    bpmDefault: 102,
+    stepsPerBeat: 2,
+    feel: 'shuffle',
+    stickingSummary: 'Shuffle 2:1 摇摆踩镲 + 底鼓(1, 3) + 军鼓(2, 4)',
+    teachingNote: '体会“哒—哒、哒—哒”的蓝调步态，踩镲第 2 个短音轻轻带过。',
+    grid: [
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R', { ghost: true })],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R', { ghost: true })],
+      [h('hihat-closed', 'R', { accent: true }), h('kick', 'RF')],
+      [h('hihat-closed', 'R', { ghost: true }), h('kick', 'RF')],
+      [h('hihat-closed', 'R'), h('snare', 'L', { accent: true })],
+      [h('hihat-closed', 'R', { ghost: true })],
+    ],
+  }),
+  buildPattern({
+    id: 'b4-jazz-swing',
+    title: 'Jazz Swing 经典爵士摇摆',
+    subtitle: '叮叮镲 Spang-a-lang 摇摆 + 左脚 2、4 拍踩镲 + 军鼓对话',
+    category: 'stage4',
+    difficulty: '进阶',
+    bpmDefault: 114,
+    stepsPerBeat: 2,
+    feel: 'swing',
+    stickingSummary: 'Ride(1, 2, 2a, 3, 4, 4a) + LF(2, 4)',
+    teachingNote: '爵士鼓重心在顶部叮叮镲与左脚 2、4 拍踩镲，底鼓保持轻柔羽化点缀。',
+    grid: [
+      [h('ride', 'R', { accent: true }), h('kick', 'RF', { ghost: true })],
+      [],
+      [h('ride', 'R'), h('hihat-closed', 'LF', { accent: true })],
+      [h('ride', 'R'), h('snare', 'L', { ghost: true })],
+      [h('ride', 'R', { accent: true })],
+      [],
+      [h('ride', 'R'), h('hihat-closed', 'LF', { accent: true }), h('snare', 'L')],
+      [h('ride', 'R')],
+    ],
+  }),
+  buildPattern({
+    id: 'b4-latin-bossa',
+    title: 'Latin Bossa Nova 拉丁波萨诺瓦',
+    subtitle: '招牌两拍循环底鼓（咚—咚咚—咚）配清脆军鼓边击律动',
+    category: 'stage4',
+    difficulty: '进阶',
+    bpmDefault: 112,
+    stepsPerBeat: 2,
+    stickingSummary: '底鼓：1, 2&, 3, 4& ｜ 军鼓：1, 2&, 4',
+    teachingNote: '拉丁波萨诺瓦没有暴烈重拍，重点在于底鼓的摇曳脉冲与右手顺滑踩镲。',
+    grid: [
+      [h('hihat-closed', 'R'), h('kick', 'RF', { accent: true }), h('snare', 'L', { ghost: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('kick', 'RF'), h('snare', 'L')],
+      [h('hihat-closed', 'R'), h('kick', 'RF', { accent: true })],
+      [h('hihat-closed', 'R')],
+      [h('hihat-closed', 'R'), h('snare', 'L')],
+      [h('hihat-closed', 'R'), h('kick', 'RF')],
+    ],
+  }),
+  buildPattern({
+    id: 'b4-pro-fill',
+    title: '十六分全套通鼓爆发过门',
+    subtitle: '军鼓→高通→中通→地通十六分瀑布下行 + 碎音镲起势',
+    category: 'stage4',
+    difficulty: '进阶',
+    bpmDefault: 86,
+    stepsPerBeat: 4,
+    stickingSummary: 'RLRL(军) RLRL(高通) RLRL(中通) RLRL(地通)',
+    teachingNote: '每 4 个十六分音符换一只鼓，确保最后落在底鼓+碎音镲的重拍准如磐石！',
+    grid: [
+      [h('snare', 'R', { accent: true })],
+      [h('snare', 'L')],
+      [h('snare', 'R')],
+      [h('snare', 'L')],
+      [h('high-tom', 'R', { accent: true })],
+      [h('high-tom', 'L')],
+      [h('high-tom', 'R')],
+      [h('high-tom', 'L')],
+      [h('mid-tom', 'R', { accent: true })],
+      [h('mid-tom', 'L')],
+      [h('mid-tom', 'R')],
+      [h('mid-tom', 'L')],
+      [h('floor-tom', 'R', { accent: true })],
+      [h('floor-tom', 'L')],
+      [h('floor-tom', 'R')],
+      [h('floor-tom', 'L')],
+    ],
+  }),
+];

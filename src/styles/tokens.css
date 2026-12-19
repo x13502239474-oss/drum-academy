@@ -1,0 +1,50 @@
+:root {
+  /* Core Studio Dark Palette */
+  --bg-canvas: #0b0c0f;
+  --bg-elevated: #12151b;
+  --bg-surface: #181c24;
+  --bg-surface-hover: #1f2530;
+  --bg-inset: #0e1015;
+
+  /* Metallic Borders & Hairlines */
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-medium: rgba(148, 163, 184, 0.22);
+  --border-strong: rgba(203, 213, 225, 0.34);
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Studio Accent Colors */
+  --accent-orange: #f97316;
+  --accent-orange-soft: rgba(249, 115, 22, 0.16);
+  --accent-orange-glow: rgba(249, 115, 22, 0.42);
+  --accent-ice: #38bdf8;
+  --accent-ice-soft: rgba(56, 189, 248, 0.15);
+  --accent-ice-glow: rgba(56, 189, 248, 0.4);
+  --accent-red: #ef4444;
+  --accent-red-soft: rgba(239, 68, 68, 0.16);
+  --accent-amber: #eab308;
+  --accent-green: #22c55e;
+  --accent-green-soft: rgba(34, 197, 94, 0.16);
+
+  /* Safe Area Insets (iPhone Notch / Dynamic Island / Home Indicator) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Layout Metrics */
+  --nav-height: 60px;
+  --header-height: 54px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  /* Typography Stack */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
