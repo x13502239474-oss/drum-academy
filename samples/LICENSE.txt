@@ -1,0 +1,12 @@
+Audio Samples Attribution & License
+===================================
+
+All 9 acoustic drum kit audio samples in this directory (kick.mp3, snare.mp3,
+high-tom.mp3, mid-tom.mp3, floor-tom.mp3, hihat-closed.mp3, hihat-open.mp3,
+crash.mp3, ride.mp3) are transcoded from the AVL Drumkits 1.1 ("Black Pearl"
+5-Piece Acoustic Drum Kit & Sabian Cymbals) sample collection.
+
+- Original Author: Glen MacArthur (Bandshed.net / AVL Drumkits)
+- Source Mirror: https://github.com/oramics/sampled/tree/master/DRUMS/avl-drumkits-1.1
+- License: Creative Commons Attribution-ShareAlike (CC-BY-SA)
+- Transcoding: Converted from 44.1kHz WAV to 160kbps MP3 for web/PWA offline performance.
